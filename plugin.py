@@ -24,7 +24,7 @@ from maibot_sdk.types import (
     ToolParamType,
 )
 
-SUPPORTED_CONFIG_VERSION = "1.0.4"
+SUPPORTED_CONFIG_VERSION = "1.0.5"
 
 # 优先使用通用 OneBot v11 接口，兼容旧版 SnowLuma、NapCat 适配器。
 # 仅在明确确认 API 不存在时切换命名空间；点赞请求出现未知异常时不自动重试，
@@ -534,18 +534,22 @@ class QQLikePlugin(MaiBotPlugin):
     def _validate_oral_request(text: str) -> None:
         if text.startswith(("/", ">")) or chr(96) in text or re.search(r"(?<!能)不能", text) or any(word in text for word in ("不要", "不用", "别给", "别点", "不必", "取消", "撤销", "示例", "举例", "用法", "测试", "引用", "如果", "假如", "“", "”", '"', "'", "「", "」", "『", "』", "不是", "不想", "别帮", "不给", "不点赞", "不点", "没让", "未让")):
             raise ValueError("原始消息不是可直接执行的点赞请求，未发送点赞。")
-        if not re.search(r"点赞|点[^\n]{0,20}赞|(?:来|送)[^\n]{0,12}赞|赞我|给[^\n]{0,30}赞|点满", text):
+        self_request = re.search(
+            r"(?:^|[，,。！!？?\s])我(?:也)?(?:想要|要)\s*(?:[+\-0-9０-９.零〇一二两三四五六七八九十百]+\s*(?:个|次)?\s*)?(?:点赞|赞)(?=[啦吧啊呀嘛呢呗哦喔哈~～!！?？。，,、\s]|$)",
+            text,
+        )
+        if not self_request and not re.search(r"点赞|点[^\n]{0,20}赞|(?:来|送)[^\n]{0,12}赞|赞我|给[^\n]{0,30}赞|点满", text):
             raise ValueError("原始消息没有明确的点赞请求，未发送点赞。")
-        if not re.search(r"给|帮|请|求|麻烦|来|送|赞我|点满|点个赞|点一个赞", text):
+        if not self_request and not re.search(r"给|帮|请|求|麻烦|来|送|赞我|点满|点个赞|点一个赞", text):
             raise ValueError("原始消息没有明确的执行意图，未发送点赞。")
 
     def _oral_times(self, text: str) -> tuple[int, bool]:
         values = []
         number = r"([+-]?[0-9]+(?:[.][0-9]+)?|[零〇一二两三四五六七八九十百]+|[０-９]+|[²³¹]+)"
-        patterns = (r"(?:点|来|送)\s*([^\s,，。！？!?]{1,16}?)\s*(?:个|次)\s*(?:点赞|赞)",
+        patterns = (r"(?:点|来|送|我(?:也)?(?:想要|要))\s*([^\s,，。！？!?]{1,16}?)\s*(?:个|次)\s*(?:点赞|赞)",
                     number + r"\s*(?:个|次)\s*(?:点赞|赞)",
                     r"(?:点赞|赞)\s*([^\s,，。！？!?]{1,16}?)\s*(?:个|次)(?:[啦吧啊!！?？。，\s]|$)",
-                    r"(?:点|来|送)\s*" + number + r"\s*赞",
+                    r"(?:点|来|送|我(?:也)?(?:想要|要))\s*" + number + r"\s*赞",
                     r"(?:点赞|赞)\s*" + number + r"(?:[啦吧啊!！?？。，\s]|$)")
         spans = []
         for pattern in patterns:

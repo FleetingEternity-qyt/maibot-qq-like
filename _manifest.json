@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "id": "github.FleetingEternity-qyt.qq-like",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "name": "QQ 名片点赞",
   "description": "支持 OneBot v11 的 QQ 名片点赞插件，兼容旧版 NapCat、SnowLuma 适配器，支持命令、口语和每日定时点赞",
   "author": {
@@ -17,7 +17,7 @@
   },
   "host_application": {
     "min_version": "1.2.0",
-    "max_version": "1.4.99"
+    "max_version": "1.5.99"
   },
   "sdk": {
     "min_version": "2.7.1",
